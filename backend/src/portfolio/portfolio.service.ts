@@ -15,6 +15,13 @@ export class PortfolioService {
     createPortfolioDto: CreatePortfolioDto,
     userId: number,
   ) {
+    if (createPortfolioDto.balance <= 0 || createPortfolioDto.initialBalance <= 0) {
+      this.logger.warn(`Portfolio creation failed for user: ${userId} - Balance and initial balance must be greater than zero`);
+      throw new ConflictException(
+        `Balance and initial balance must be greater than zero`,
+      );
+    }
+
     this.logger.log(`Creating portfolio for user: ${userId}`);
 
     const existingPortfolio = await this.prisma.portfolio.findFirst({
@@ -251,4 +258,92 @@ export class PortfolioService {
     };
   }
 //END GET PORTFOLIO PERFORMANCE FUNCTION
+
+//CREATE PORTFOLIO SNAPSHOT FUNCTION 
+  async createSnapshot(portfolioId: number, userId: number) {
+    this.logger.log(`Creating portfolio snapshot for user: ${userId}`);
+
+    const portfolio = await this.prisma.portfolio.findFirst({
+      where: {
+        userId,
+        id: portfolioId,
+      },
+      include: {
+        trades: {
+          where: {
+            status: 'OPEN',
+          },
+          select: {
+            entry: true,
+            quantity: true,
+          },
+        },
+      },
+    });
+
+    if (!portfolio) {
+      this.logger.warn(`Portfolio ${portfolioId} not found for user: ${userId}`);
+      throw new NotFoundException(`Portfolio with ID ${portfolioId} not found`);
+    }
+
+    const balance = Number(portfolio.balance.toFixed(2));
+    const investedCapital = Number(portfolio.trades.reduce((total, trade) => {
+        return total + trade.entry * trade.quantity;
+      }, 0).toFixed(2)
+    );
+    const equity = Number((balance + investedCapital).toFixed(2));
+    const snapshotDate = new Date();
+    snapshotDate.setUTCHours(0, 0, 0, 0);
+
+    return this.prisma.portfolioSnapshot.upsert({
+      where: {
+        portfolioId_snapshotDate: {
+          portfolioId,
+          snapshotDate,
+        }
+      },
+      update: {
+        balance,
+        investedCapital,
+        equity,
+      },
+      create: {
+        portfolioId,
+        balance,
+        investedCapital,
+        equity,
+        snapshotDate,
+      }
+    });
+  }
+//END CREATE PORTFOLIO SNAPSHOT FUNCTION
+
+//GET PORTFOLIO EQUITY CURVE FUNCTION
+  async getEquityCurve(portfolioId: number, userId: number) {
+    this.logger.log(`Fetching portfolio equity curve for user: ${userId}`);
+
+    const portfolio = await this.prisma.portfolio.findFirst({
+      where: {
+        userId,
+        id: portfolioId,
+      },
+    });
+
+    if (!portfolio) {
+      this.logger.warn(`Portfolio ${portfolioId} not found for user: ${userId}`);
+      throw new NotFoundException(`Portfolio with ID ${portfolioId} not found`);
+    }
+
+    const snapshots = await this.prisma.portfolioSnapshot.findMany({
+      where: {
+        portfolioId,
+      },
+      orderBy: {
+        snapshotDate: 'asc',
+      },
+    });
+
+    return snapshots;
+  }
+//END GET PORTFOLIO EQUITY CURVE FUNCTION
 }

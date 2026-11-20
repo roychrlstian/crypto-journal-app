@@ -50,6 +50,11 @@ export type User = Prisma.UserModel
  */
 export type Portfolio = Prisma.PortfolioModel
 /**
+ * Model PortfolioSnapshot
+ * 
+ */
+export type PortfolioSnapshot = Prisma.PortfolioSnapshotModel
+/**
  * Model Trade
  * 
  */

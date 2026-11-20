@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Portfolio: 'Portfolio',
+  PortfolioSnapshot: 'PortfolioSnapshot',
   Trade: 'Trade'
 } as const
 
@@ -92,6 +93,19 @@ export const PortfolioScalarFieldEnum = {
 } as const
 
 export type PortfolioScalarFieldEnum = (typeof PortfolioScalarFieldEnum)[keyof typeof PortfolioScalarFieldEnum]
+
+
+export const PortfolioSnapshotScalarFieldEnum = {
+  id: 'id',
+  portfolioId: 'portfolioId',
+  balance: 'balance',
+  investedCapital: 'investedCapital',
+  equity: 'equity',
+  snapshotDate: 'snapshotDate',
+  createdAt: 'createdAt'
+} as const
+
+export type PortfolioSnapshotScalarFieldEnum = (typeof PortfolioSnapshotScalarFieldEnum)[keyof typeof PortfolioSnapshotScalarFieldEnum]
 
 
 export const TradeScalarFieldEnum = {

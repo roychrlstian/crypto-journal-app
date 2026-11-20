@@ -237,6 +237,7 @@ export type PortfolioWhereInput = {
   userId?: Prisma.IntFilter<"Portfolio"> | number
   createdAt?: Prisma.DateTimeFilter<"Portfolio"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  snapshots?: Prisma.PortfolioSnapshotListRelationFilter
   trades?: Prisma.TradeListRelationFilter
 }
 
@@ -248,6 +249,7 @@ export type PortfolioOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  snapshots?: Prisma.PortfolioSnapshotOrderByRelationAggregateInput
   trades?: Prisma.TradeOrderByRelationAggregateInput
 }
 
@@ -262,6 +264,7 @@ export type PortfolioWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.IntFilter<"Portfolio"> | number
   createdAt?: Prisma.DateTimeFilter<"Portfolio"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  snapshots?: Prisma.PortfolioSnapshotListRelationFilter
   trades?: Prisma.TradeListRelationFilter
 }, "id">
 
@@ -297,6 +300,7 @@ export type PortfolioCreateInput = {
   initialBalance?: number
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPortfoliosInput
+  snapshots?: Prisma.PortfolioSnapshotCreateNestedManyWithoutPortfolioInput
   trades?: Prisma.TradeCreateNestedManyWithoutPortfolioInput
 }
 
@@ -307,6 +311,7 @@ export type PortfolioUncheckedCreateInput = {
   initialBalance?: number
   userId: number
   createdAt?: Date | string
+  snapshots?: Prisma.PortfolioSnapshotUncheckedCreateNestedManyWithoutPortfolioInput
   trades?: Prisma.TradeUncheckedCreateNestedManyWithoutPortfolioInput
 }
 
@@ -316,6 +321,7 @@ export type PortfolioUpdateInput = {
   initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPortfoliosNestedInput
+  snapshots?: Prisma.PortfolioSnapshotUpdateManyWithoutPortfolioNestedInput
   trades?: Prisma.TradeUpdateManyWithoutPortfolioNestedInput
 }
 
@@ -326,6 +332,7 @@ export type PortfolioUncheckedUpdateInput = {
   initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snapshots?: Prisma.PortfolioSnapshotUncheckedUpdateManyWithoutPortfolioNestedInput
   trades?: Prisma.TradeUncheckedUpdateManyWithoutPortfolioNestedInput
 }
 
@@ -460,6 +467,20 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type PortfolioCreateNestedOneWithoutSnapshotsInput = {
+  create?: Prisma.XOR<Prisma.PortfolioCreateWithoutSnapshotsInput, Prisma.PortfolioUncheckedCreateWithoutSnapshotsInput>
+  connectOrCreate?: Prisma.PortfolioCreateOrConnectWithoutSnapshotsInput
+  connect?: Prisma.PortfolioWhereUniqueInput
+}
+
+export type PortfolioUpdateOneRequiredWithoutSnapshotsNestedInput = {
+  create?: Prisma.XOR<Prisma.PortfolioCreateWithoutSnapshotsInput, Prisma.PortfolioUncheckedCreateWithoutSnapshotsInput>
+  connectOrCreate?: Prisma.PortfolioCreateOrConnectWithoutSnapshotsInput
+  upsert?: Prisma.PortfolioUpsertWithoutSnapshotsInput
+  connect?: Prisma.PortfolioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PortfolioUpdateToOneWithWhereWithoutSnapshotsInput, Prisma.PortfolioUpdateWithoutSnapshotsInput>, Prisma.PortfolioUncheckedUpdateWithoutSnapshotsInput>
+}
+
 export type PortfolioCreateNestedOneWithoutTradesInput = {
   create?: Prisma.XOR<Prisma.PortfolioCreateWithoutTradesInput, Prisma.PortfolioUncheckedCreateWithoutTradesInput>
   connectOrCreate?: Prisma.PortfolioCreateOrConnectWithoutTradesInput
@@ -479,6 +500,7 @@ export type PortfolioCreateWithoutUserInput = {
   balance: number
   initialBalance?: number
   createdAt?: Date | string
+  snapshots?: Prisma.PortfolioSnapshotCreateNestedManyWithoutPortfolioInput
   trades?: Prisma.TradeCreateNestedManyWithoutPortfolioInput
 }
 
@@ -488,6 +510,7 @@ export type PortfolioUncheckedCreateWithoutUserInput = {
   balance: number
   initialBalance?: number
   createdAt?: Date | string
+  snapshots?: Prisma.PortfolioSnapshotUncheckedCreateNestedManyWithoutPortfolioInput
   trades?: Prisma.TradeUncheckedCreateNestedManyWithoutPortfolioInput
 }
 
@@ -529,12 +552,67 @@ export type PortfolioScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Portfolio"> | Date | string
 }
 
+export type PortfolioCreateWithoutSnapshotsInput = {
+  name: string
+  balance: number
+  initialBalance?: number
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutPortfoliosInput
+  trades?: Prisma.TradeCreateNestedManyWithoutPortfolioInput
+}
+
+export type PortfolioUncheckedCreateWithoutSnapshotsInput = {
+  id?: number
+  name: string
+  balance: number
+  initialBalance?: number
+  userId: number
+  createdAt?: Date | string
+  trades?: Prisma.TradeUncheckedCreateNestedManyWithoutPortfolioInput
+}
+
+export type PortfolioCreateOrConnectWithoutSnapshotsInput = {
+  where: Prisma.PortfolioWhereUniqueInput
+  create: Prisma.XOR<Prisma.PortfolioCreateWithoutSnapshotsInput, Prisma.PortfolioUncheckedCreateWithoutSnapshotsInput>
+}
+
+export type PortfolioUpsertWithoutSnapshotsInput = {
+  update: Prisma.XOR<Prisma.PortfolioUpdateWithoutSnapshotsInput, Prisma.PortfolioUncheckedUpdateWithoutSnapshotsInput>
+  create: Prisma.XOR<Prisma.PortfolioCreateWithoutSnapshotsInput, Prisma.PortfolioUncheckedCreateWithoutSnapshotsInput>
+  where?: Prisma.PortfolioWhereInput
+}
+
+export type PortfolioUpdateToOneWithWhereWithoutSnapshotsInput = {
+  where?: Prisma.PortfolioWhereInput
+  data: Prisma.XOR<Prisma.PortfolioUpdateWithoutSnapshotsInput, Prisma.PortfolioUncheckedUpdateWithoutSnapshotsInput>
+}
+
+export type PortfolioUpdateWithoutSnapshotsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.FloatFieldUpdateOperationsInput | number
+  initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutPortfoliosNestedInput
+  trades?: Prisma.TradeUpdateManyWithoutPortfolioNestedInput
+}
+
+export type PortfolioUncheckedUpdateWithoutSnapshotsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.FloatFieldUpdateOperationsInput | number
+  initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  trades?: Prisma.TradeUncheckedUpdateManyWithoutPortfolioNestedInput
+}
+
 export type PortfolioCreateWithoutTradesInput = {
   name: string
   balance: number
   initialBalance?: number
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPortfoliosInput
+  snapshots?: Prisma.PortfolioSnapshotCreateNestedManyWithoutPortfolioInput
 }
 
 export type PortfolioUncheckedCreateWithoutTradesInput = {
@@ -544,6 +622,7 @@ export type PortfolioUncheckedCreateWithoutTradesInput = {
   initialBalance?: number
   userId: number
   createdAt?: Date | string
+  snapshots?: Prisma.PortfolioSnapshotUncheckedCreateNestedManyWithoutPortfolioInput
 }
 
 export type PortfolioCreateOrConnectWithoutTradesInput = {
@@ -568,6 +647,7 @@ export type PortfolioUpdateWithoutTradesInput = {
   initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPortfoliosNestedInput
+  snapshots?: Prisma.PortfolioSnapshotUpdateManyWithoutPortfolioNestedInput
 }
 
 export type PortfolioUncheckedUpdateWithoutTradesInput = {
@@ -577,6 +657,7 @@ export type PortfolioUncheckedUpdateWithoutTradesInput = {
   initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snapshots?: Prisma.PortfolioSnapshotUncheckedUpdateManyWithoutPortfolioNestedInput
 }
 
 export type PortfolioCreateManyUserInput = {
@@ -592,6 +673,7 @@ export type PortfolioUpdateWithoutUserInput = {
   balance?: Prisma.FloatFieldUpdateOperationsInput | number
   initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snapshots?: Prisma.PortfolioSnapshotUpdateManyWithoutPortfolioNestedInput
   trades?: Prisma.TradeUpdateManyWithoutPortfolioNestedInput
 }
 
@@ -601,6 +683,7 @@ export type PortfolioUncheckedUpdateWithoutUserInput = {
   balance?: Prisma.FloatFieldUpdateOperationsInput | number
   initialBalance?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snapshots?: Prisma.PortfolioSnapshotUncheckedUpdateManyWithoutPortfolioNestedInput
   trades?: Prisma.TradeUncheckedUpdateManyWithoutPortfolioNestedInput
 }
 
@@ -618,10 +701,12 @@ export type PortfolioUncheckedUpdateManyWithoutUserInput = {
  */
 
 export type PortfolioCountOutputType = {
+  snapshots: number
   trades: number
 }
 
 export type PortfolioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  snapshots?: boolean | PortfolioCountOutputTypeCountSnapshotsArgs
   trades?: boolean | PortfolioCountOutputTypeCountTradesArgs
 }
 
@@ -633,6 +718,13 @@ export type PortfolioCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ex
    * Select specific fields to fetch from the PortfolioCountOutputType
    */
   select?: Prisma.PortfolioCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PortfolioCountOutputType without action
+ */
+export type PortfolioCountOutputTypeCountSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PortfolioSnapshotWhereInput
 }
 
 /**
@@ -651,6 +743,7 @@ export type PortfolioSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   userId?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  snapshots?: boolean | Prisma.Portfolio$snapshotsArgs<ExtArgs>
   trades?: boolean | Prisma.Portfolio$tradesArgs<ExtArgs>
   _count?: boolean | Prisma.PortfolioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["portfolio"]>
@@ -687,6 +780,7 @@ export type PortfolioSelectScalar = {
 export type PortfolioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "balance" | "initialBalance" | "userId" | "createdAt", ExtArgs["result"]["portfolio"]>
 export type PortfolioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  snapshots?: boolean | Prisma.Portfolio$snapshotsArgs<ExtArgs>
   trades?: boolean | Prisma.Portfolio$tradesArgs<ExtArgs>
   _count?: boolean | Prisma.PortfolioCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -701,6 +795,7 @@ export type $PortfolioPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "Portfolio"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    snapshots: Prisma.$PortfolioSnapshotPayload<ExtArgs>[]
     trades: Prisma.$TradePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1105,6 +1200,7 @@ readonly fields: PortfolioFieldRefs;
 export interface Prisma__PortfolioClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  snapshots<T extends Prisma.Portfolio$snapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Portfolio$snapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PortfolioSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   trades<T extends Prisma.Portfolio$tradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Portfolio$tradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1539,6 +1635,30 @@ export type PortfolioDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many Portfolios to delete.
    */
   limit?: number
+}
+
+/**
+ * Portfolio.snapshots
+ */
+export type Portfolio$snapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PortfolioSnapshot
+   */
+  select?: Prisma.PortfolioSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PortfolioSnapshot
+   */
+  omit?: Prisma.PortfolioSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PortfolioSnapshotInclude<ExtArgs> | null
+  where?: Prisma.PortfolioSnapshotWhereInput
+  orderBy?: Prisma.PortfolioSnapshotOrderByWithRelationInput | Prisma.PortfolioSnapshotOrderByWithRelationInput[]
+  cursor?: Prisma.PortfolioSnapshotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PortfolioSnapshotScalarFieldEnum | Prisma.PortfolioSnapshotScalarFieldEnum[]
 }
 
 /**

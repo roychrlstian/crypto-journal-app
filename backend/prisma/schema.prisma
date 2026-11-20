@@ -41,9 +41,25 @@ model Portfolio {
   userId          Int
   user            User @relation(fields: [userId], references: [id])
 
+  snapshots       PortfolioSnapshot[]
   trades          Trade[]
 
   createdAt       DateTime @default(now())
+}
+
+model PortfolioSnapshot {
+  id              Int @id @default(autoincrement())
+  portfolioId     Int
+  balance         Int
+  investedCapital Int
+  equity          Int
+  snapshotDate    DateTime @db.Date
+  createdAt       DateTime @default(now())
+
+  portfolio       Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@unique([portfolioId, snapshotDate])
+  @@index([portfolioId, snapshotDate])
 }
 
 model Trade {

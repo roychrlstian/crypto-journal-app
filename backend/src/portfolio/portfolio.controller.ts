@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { PortfolioService } from './portfolio.service';
 import { CreatePortfolioDto } from './dto/create-portfolio.dto';
@@ -27,6 +28,14 @@ export class PortfolioController {
     return this.portfolioService.createPortfolio(createPortfolioDto, userId);
   }
 
+  @Post(':id/snapshot')
+  createSnapshot(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+  ) {
+    return this.portfolioService.createSnapshot(id, userId);
+  }
+
   @Get()
   getMyPortfolios(
     @CurrentUser('userId') userId: number,
@@ -36,44 +45,52 @@ export class PortfolioController {
 
   @Get(':id/stats')
   getStats(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @CurrentUser('userId') userId: number,
   ) {
-    return this.portfolioService.getStats(+id, userId);
+    return this.portfolioService.getStats(id, userId);
   }
 
   @Get(':id/performance')
   getPerformance(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @CurrentUser('userId') userId: number,
   ) {
-    return this.portfolioService.getPerformance(+id, userId);
+    return this.portfolioService.getPerformance(id, userId);
+  }
+
+  @Get(':id/equity-curve')
+  getEquityCurve(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+  ) {
+    return this.portfolioService.getEquityCurve(id, userId);
   }
 
   @Get(':id')
   findOne(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @CurrentUser('userId') userId: number,
   ) {
-    return this.portfolioService.getPortfolioById(+id, userId);
+    return this.portfolioService.getPortfolioById(id, userId);
   }
 
   @Delete(':id')
   remove(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @CurrentUser('userId') userId: number,
   ) {
-    return this.portfolioService.deletePortfolio(+id, userId);
+    return this.portfolioService.deletePortfolio(id, userId);
   }
 
   @Patch(':id')
   update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updatePortfolioDto: UpdatePortfolioDto,
     @CurrentUser('userId') userId: number,
   ) {
     return this.portfolioService.updatePortfolio(
-      +id,
+      id,
       updatePortfolioDto,
       userId,
     );

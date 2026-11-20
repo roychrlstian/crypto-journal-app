@@ -10,5 +10,6 @@
  */
 export type * from './models/User.js'
 export type * from './models/Portfolio.js'
+export type * from './models/PortfolioSnapshot.js'
 export type * from './models/Trade.js'
 export type * from './commonInputTypes.js'

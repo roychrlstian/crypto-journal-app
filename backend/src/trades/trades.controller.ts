@@ -8,6 +8,7 @@ import {
   Patch,
   UseGuards,
   Query,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { TradesService } from './trades.service';
 import { CreateTradeDto } from './dto/create-trades.dto';
@@ -44,30 +45,30 @@ export class TradesController {
   }
 
   @Get(':id')
-  getTradeById(@Param('id') id: string, @CurrentUser('userId') userId: number) {
-    return this.tradesService.getTradeById(+id, userId);
+  getTradeById(@Param('id', ParseIntPipe) id: number, @CurrentUser('userId') userId: number) {
+    return this.tradesService.getTradeById(id, userId);
   }
 
   @Delete(':id')
-  deleteTrades(@Param('id') id: string, @CurrentUser('userId') userId: number) {
-    return this.tradesService.deleteTrade(+id, userId);
+  deleteTrades(@Param('id', ParseIntPipe) id: number, @CurrentUser('userId') userId: number) {
+    return this.tradesService.deleteTrade(id, userId);
   }
 
   @Patch(':id')
   updateTrades(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateTradeDto: UpdateTradeDto,
     @CurrentUser('userId') userId: number,
   ) {
-    return this.tradesService.updateTrade(+id, updateTradeDto, userId);
+    return this.tradesService.updateTrade(id, updateTradeDto, userId);
   }
 
   @Patch(':id/close')
   closeTrade(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() closeTradeDto: CloseTradeDto,
     @CurrentUser('userId') userId: number,
   ) {
-    return this.tradesService.closeTrade(+id, closeTradeDto.exit, userId);
+    return this.tradesService.closeTrade(id, closeTradeDto.exit, userId);
   }
 }

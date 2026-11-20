@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   Portfolio: 'Portfolio',
+  PortfolioSnapshot: 'PortfolioSnapshot',
   Trade: 'Trade'
 } as const
 
@@ -415,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "portfolio" | "trade"
+    modelProps: "user" | "portfolio" | "portfolioSnapshot" | "trade"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -567,6 +568,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PortfolioSnapshot: {
+      payload: Prisma.$PortfolioSnapshotPayload<ExtArgs>
+      fields: Prisma.PortfolioSnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PortfolioSnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PortfolioSnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.PortfolioSnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PortfolioSnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.PortfolioSnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.PortfolioSnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.PortfolioSnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PortfolioSnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.PortfolioSnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>
+        }
+        update: {
+          args: Prisma.PortfolioSnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.PortfolioSnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PortfolioSnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PortfolioSnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.PortfolioSnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioSnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.PortfolioSnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePortfolioSnapshot>
+        }
+        groupBy: {
+          args: Prisma.PortfolioSnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PortfolioSnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PortfolioSnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PortfolioSnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
     Trade: {
       payload: Prisma.$TradePayload<ExtArgs>
       fields: Prisma.TradeFieldRefs
@@ -700,6 +775,19 @@ export const PortfolioScalarFieldEnum = {
 } as const
 
 export type PortfolioScalarFieldEnum = (typeof PortfolioScalarFieldEnum)[keyof typeof PortfolioScalarFieldEnum]
+
+
+export const PortfolioSnapshotScalarFieldEnum = {
+  id: 'id',
+  portfolioId: 'portfolioId',
+  balance: 'balance',
+  investedCapital: 'investedCapital',
+  equity: 'equity',
+  snapshotDate: 'snapshotDate',
+  createdAt: 'createdAt'
+} as const
+
+export type PortfolioSnapshotScalarFieldEnum = (typeof PortfolioSnapshotScalarFieldEnum)[keyof typeof PortfolioSnapshotScalarFieldEnum]
 
 
 export const TradeScalarFieldEnum = {
@@ -983,6 +1071,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   portfolio?: Prisma.PortfolioOmit
+  portfolioSnapshot?: Prisma.PortfolioSnapshotOmit
   trade?: Prisma.TradeOmit
 }
 
