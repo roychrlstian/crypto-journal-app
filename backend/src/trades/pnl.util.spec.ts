@@ -68,4 +68,33 @@ describe('calaculateRealizedPnl', () => {
         ).toThrow('Entry, exit, and quantity must be valid positive numbers');
     });
 
+    it('rejects non-finite numeric inputs', () => {
+        expect(() =>
+        calculateRealizedPnl({
+            position: 'LONG',
+            entry: Number.NaN,
+            exit: 120,
+            quantity: 2,
+        }),
+        ).toThrow('Entry, exit, and quantity must be valid positive numbers');
+
+        expect(() =>
+        calculateRealizedPnl({
+            position: 'LONG',
+            entry: 100,
+            exit: Number.POSITIVE_INFINITY,
+            quantity: 2,
+        }),
+        ).toThrow('Entry, exit, and quantity must be valid positive numbers');
+
+        expect(() =>
+        calculateRealizedPnl({
+            position: 'LONG',
+            entry: 100,
+            exit: 120,
+            quantity: Number.NEGATIVE_INFINITY,
+        }),
+        ).toThrow('Entry, exit, and quantity must be valid positive numbers');
+    });
+
 });

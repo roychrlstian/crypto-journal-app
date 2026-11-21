@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TradesPaginationDto } from './dto/pagination.dto';
 import { Prisma } from '../generated/prisma/client';
 import { calculateRealizedPnl } from './pnl.util';
+import { calculateRiskReward } from '../portfolio/risk-reward.util';
 
 @Injectable()
 export class TradesService {
@@ -18,7 +19,6 @@ export class TradesService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-//CREATE TRADE FUNCTION
   async createTrade(createTradeDto: CreateTradeDto, userId: number) {
     this.logger.log(`
       Creating trade for user: ${userId} in portfolio: ${createTradeDto.portfolioId}
@@ -84,9 +84,7 @@ export class TradesService {
 
     return createTrade;
   }
-//END CREATE TRADE FUNCTION
 
-//GET TRADES FUNCTION
   async getTrades(query: TradesPaginationDto, userId: number) {
     this.logger.log(`
       Fetching trades for user: ${userId} with query: ${JSON.stringify(query)}
@@ -129,10 +127,18 @@ export class TradesService {
               entry: trade.entry,
               exit: trade.exit,
               quantity: trade.quantity,
-            })
-          : null;
+            }) : null;
 
-      return { ...trade, realizedPnl };
+      const riskReward = 
+        trade.stopLoss != null && trade.takeProfit != null
+          ? calculateRiskReward({
+              position: trade.position,
+              entry: trade.entry,
+              stopLoss: trade.stopLoss,
+              takeProfit: trade.takeProfit,
+            }) : null;
+
+      return { ...trade, realizedPnl, riskReward };
     });
 
     if (total === 0) {
@@ -159,9 +165,7 @@ export class TradesService {
       },
     };
   }
-//END GET TRADES FUNCTION
 
-//GET TRADE BY ID FUNCTION
   async getTradeById(id: number, userId: number) {
     this.logger.log(`Fetching trade by ID: ${id} for user: ${userId}`);
     const { portfolio, ...trade } = await this.verifyTradeOwnership(id, userId);
@@ -176,21 +180,26 @@ export class TradesService {
             quantity: trade.quantity,
           })
         : null;
+    
+    const riskReward = 
+      trade.stopLoss != null && trade.takeProfit != null
+        ? calculateRiskReward({
+            position: trade.position,
+            entry: trade.entry,
+            stopLoss: trade.stopLoss,
+            takeProfit: trade.takeProfit,
+          }) : null;
 
-    return { ...trade, realizedPnl };
+    return { ...trade, realizedPnl, riskReward };
   }
-//END GET TRADE BY ID FUNCTION
 
-//DELETE TRADE FUNCTION
   async deleteTrade(id: number, userId: number) {
     this.logger.log(`Deleting trade ID: ${id} for user: ${userId}`);
     await this.verifyTradeOwnership(id, userId);
 
     return this.prisma.trade.delete({ where: { id } });
   }
-//END DELETE TRADE FUNCTION
 
-//UPDATE TRADE FUNCTION
   async updateTrade(id: number, updateTradeDto: UpdateTradeDto, userId: number) {
     this.logger.log(`Updating trade ID: ${id} for user: ${userId}`);
 
@@ -217,11 +226,18 @@ export class TradesService {
           })
         : null;
 
-    return { ...updatedTrade, realizedPnl };
-  }
-//END UPDATE TRADE FUNCTION
+    const riskReward = 
+      updatedTrade.stopLoss != null && updatedTrade.takeProfit != null
+        ? calculateRiskReward({
+            position: updatedTrade.position,
+            entry: updatedTrade.entry,
+            stopLoss: updatedTrade.stopLoss,
+            takeProfit: updatedTrade.takeProfit,
+          }) : null;
 
-//CLOSE TRADE FUNCTION
+    return { ...updatedTrade, realizedPnl, riskReward };
+  }
+
   async closeTrade(id: number, exit: number, userId: number) {
     this.logger.log(`Closing trade ID: ${id} for user: ${userId}`);
 
@@ -280,15 +296,22 @@ export class TradesService {
       const closedTrade = await tx.trade.findUniqueOrThrow({
         where: { id },
       });
+      
+      const riskReward = 
+        closedTrade.stopLoss != null && closedTrade.takeProfit != null
+          ? calculateRiskReward({
+              position: closedTrade.position,
+              entry: closedTrade.entry,
+              stopLoss: closedTrade.stopLoss,
+              takeProfit: closedTrade.takeProfit,
+            }) : null;
 
-      return { ...closedTrade, realizedPnl};
+      return { ...closedTrade, realizedPnl, riskReward };
     });
 
     return closedTrade;
   }
-//END CLOSE TRADE FUNCTION
 
-//GET STATISTICS FUNCTION
   async getStatistics(userId: number){
     this.logger.log(`Fetching trade statistics for user: ${userId}`);
 
@@ -367,7 +390,6 @@ export class TradesService {
       breakevenTradesCount,
     };    
   }
-//END GET STATISTICS FUNCTION
 
 //VERIFY TRADE OWNERSHIP FUNCTION
   private async verifyTradeOwnership(tradeId: number, userId: number) {
@@ -394,5 +416,4 @@ export class TradesService {
 
     return trade;
   }
-//END VERIFY TRADE OWNERSHIP FUNCTION
 }

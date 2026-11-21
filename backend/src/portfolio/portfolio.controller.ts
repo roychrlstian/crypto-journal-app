@@ -67,6 +67,22 @@ export class PortfolioController {
     return this.portfolioService.getEquityCurve(id, userId);
   }
 
+  @Get(':id/drawdown')
+  getDrawdown(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+  ) {
+    return this.portfolioService.getDrawdown(id, userId);
+  }
+
+  @Get(':id/expectancy')
+  getExpetancy(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('UserId') userId: number,
+  ) {
+    return this.portfolioService.getExpectancy(id,userId);
+  }
+
   @Get(':id')
   findOne(
     @Param('id', ParseIntPipe) id: number,

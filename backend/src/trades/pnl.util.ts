@@ -1,5 +1,5 @@
-import { BadRequestException } from "@nestjs/common";
-import { Position } from "../generated/prisma/enums";
+import { BadRequestException } from '@nestjs/common';
+import { Position } from '../generated/prisma/enums';
 
 interface PnlInput {
     position: Position;
@@ -12,19 +12,21 @@ export function calculateRealizedPnl(input: PnlInput): number {
     const { position, entry, exit, quantity } = input;
 
     if (exit === null) {
-        throw new BadRequestException (
-            'Cannot calculate realized PnL without an exit price.'
+        throw new BadRequestException(
+            'Cannot calculate realized P&L without an exit price',
         );
     }
     if (
         !Number.isFinite(entry) ||
         !Number.isFinite(exit) ||
         !Number.isFinite(quantity) ||
-        entry <= 0 || exit <= 0 || quantity <= 0
-    ){
+        entry <= 0 ||
+        exit <= 0 ||
+        quantity <= 0
+    ) {
         throw new BadRequestException(
-            'Entry, exit, and quantity must be finite numbers greater than to zero.'
-        )
+            'Entry, exit, and quantity must be valid positive numbers',
+        );
     }
 
     if (position === Position.LONG) {
@@ -35,6 +37,6 @@ export function calculateRealizedPnl(input: PnlInput): number {
     }
 
     throw new BadRequestException(
-        'Invalid position. Position must be either LONG or SHORT.'
+        'Invalid position. Position must be either LONG or SHORT.',
     );
 }

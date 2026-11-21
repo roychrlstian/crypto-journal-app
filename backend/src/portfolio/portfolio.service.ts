@@ -3,6 +3,8 @@ import { CreatePortfolioDto } from './dto/create-portfolio.dto';
 import { UpdatePortfolioDto } from './dto/update-portfolio.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { calculateRealizedPnl } from '../trades/pnl.util';
+import { calculateDrawdown } from './drawdown.util';
+import { calculateExpectancy } from './expectancy.util';
 
 @Injectable()
 export class PortfolioService {
@@ -10,7 +12,6 @@ export class PortfolioService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-//CREATE PORTFOLIO FUNCTION
   async createPortfolio(
     createPortfolioDto: CreatePortfolioDto,
     userId: number,
@@ -52,11 +53,10 @@ export class PortfolioService {
 
     return portfolio;
   }
-//END CREATE PORTFOLIO FUNCTION
 
-//GET ALL PORTFOLIOS FUNCTION
   async findAll(userId: number) {
     this.logger.log(`Fetching portfolios for user: ${userId}`);
+    
     const portfolios = await this.prisma.portfolio.findMany({
       where: { userId },
     });
@@ -68,54 +68,55 @@ export class PortfolioService {
 
     return portfolios;
   }
-//END GET ALL PORTFOLIOS FUNCTION  
 
-//GET PORTFOLIO BY ID FUNCTION
-  async getPortfolioById(id: number, userId: number) {
-    this.logger.log(`Fetching portfolio by ID: ${id} for user: ${userId}`);
+  async getPortfolioById(portfolioId: number, userId: number) {
+    this.logger.log(`Fetching portfolio by ID: ${portfolioId} for user: ${userId}`);
     const portfolio = await this.prisma.portfolio.findFirst({
-      where: { id: id, userId: userId },
+      where: {
+        id: portfolioId,
+        userId: userId,
+      },
     });
-
+    
     if (!portfolio) {
-      this.logger.warn(`Portfolio not found for user: ${userId}`);
-      throw new NotFoundException(`Portfolio not found`);
+      this.logger.warn(`Portfolio ${portfolioId} not found or not owned by user: ${userId}`);
+      throw new NotFoundException(`Portfolio ${portfolioId} not found`);
     }
 
     return portfolio;
   }
-//END GET PORTFOLIO BY ID FUNCTION
 
-//UPDATE PORTFOLIO FUNCTION
   async updatePortfolio(
-    id: number,
+    portfolioId: number,
     updatePortfolioDto: UpdatePortfolioDto,
     userId: number,
   ) {
-    await this.getPortfolioById(id, userId);
-    this.logger.log(`Updating portfolio ID: ${id} for user: ${userId}`);
+    const portfolio = await this.getPortfolioById(portfolioId, userId);
+    this.logger.log(`Updating portfolio ID: ${portfolioId} for user: ${userId}`);
 
     return this.prisma.portfolio.update({
-      where: { id: id },
+      where: {
+        id: portfolio.id,
+        userId: userId,
+       },
       data: {
         name: updatePortfolioDto.name,
         balance: updatePortfolioDto.balance,
       },
     });
   }
-//END UPDATE PORTFOLIO FUNCTION
 
-//DELETE PORTFOLIO FUNCTION
-  async deletePortfolio(id: number, userId: number) {
-    await this.getPortfolioById(id, userId);
-    this.logger.log(`Deleting portfolio ID: ${id} for user: ${userId}`);
+  async deletePortfolio(portfolioId: number, userId: number) {
+    const portfolio = await this.getPortfolioById(portfolioId, userId);
+    this.logger.log(`Deleting portfolio ID: ${portfolioId} for user: ${userId}`);
     return await this.prisma.portfolio.delete({
-      where: { id: id },
+      where: { 
+        id: portfolio.id,
+        userId: userId,
+      },
     });
   }
-//END DELETE PORTFOLIO FUNCTION
 
-//GET PORTFOLIO STATS FUNCTION
   async getStats(portfolioId: number, userId: number) {
     this.logger.log(`Fetching portfolio stats for user: ${userId}`);
 
@@ -162,9 +163,7 @@ export class PortfolioService {
       totalProfitLoss,
     };
   }
-//END GET PORTFOLIO STATS FUNCTION
 
-//GET PORTFOLIO PERFORMANCE FUNCTION
   async getPerformance(portfolioId: number, userId: number) {
     this.logger.log(`Fetching portfolio performance for user: ${userId}`);
 
@@ -257,9 +256,7 @@ export class PortfolioService {
       worstTrade,
     };
   }
-//END GET PORTFOLIO PERFORMANCE FUNCTION
-
-//CREATE PORTFOLIO SNAPSHOT FUNCTION 
+ 
   async createSnapshot(portfolioId: number, userId: number) {
     this.logger.log(`Creating portfolio snapshot for user: ${userId}`);
 
@@ -316,27 +313,15 @@ export class PortfolioService {
       }
     });
   }
-//END CREATE PORTFOLIO SNAPSHOT FUNCTION
 
-//GET PORTFOLIO EQUITY CURVE FUNCTION
   async getEquityCurve(portfolioId: number, userId: number) {
     this.logger.log(`Fetching portfolio equity curve for user: ${userId}`);
 
-    const portfolio = await this.prisma.portfolio.findFirst({
-      where: {
-        userId,
-        id: portfolioId,
-      },
-    });
-
-    if (!portfolio) {
-      this.logger.warn(`Portfolio ${portfolioId} not found for user: ${userId}`);
-      throw new NotFoundException(`Portfolio with ID ${portfolioId} not found`);
-    }
+    const portfolio = await this.getPortfolioById(portfolioId, userId);
 
     const snapshots = await this.prisma.portfolioSnapshot.findMany({
       where: {
-        portfolioId,
+        portfolioId: portfolio.id,
       },
       orderBy: {
         snapshotDate: 'asc',
@@ -345,5 +330,53 @@ export class PortfolioService {
 
     return snapshots;
   }
-//END GET PORTFOLIO EQUITY CURVE FUNCTION
+
+  async getDrawdown(portfolioId: number, userId: number) {
+    this.logger.log(`Fetching portfolio drawdown for user: ${userId}`);
+
+    const portfolio = await this.getPortfolioById(portfolioId, userId);
+
+    const snapshots = await this.prisma.portfolioSnapshot.findMany({
+      where: {
+        portfolioId: portfolio.id,
+      },
+      orderBy: {
+        snapshotDate: 'asc',
+      },
+    });
+
+    return calculateDrawdown(snapshots);
+  }
+
+  async getExpectancy(portfolioId: number, userId: number){
+    this.logger.log(`Fetching portfolio expectancy for user: ${userId}`);
+
+    const portfolio = await this.getPortfolioById(portfolioId, userId);
+
+    const closedTrades = await this.prisma.trade.findMany({
+      where: {
+        portfolioId: portfolio.id,
+        status: 'CLOSED',
+      },
+      select: {
+        position: true,
+        entry: true,
+        exit: true,
+        quantity: true,
+      },
+    });
+
+    const pnls = closedTrades.map((trade) => {
+      return calculateRealizedPnl({
+        position: trade.position,
+        entry: trade.entry,
+        exit: trade.exit,
+        quantity: trade.quantity,
+      });
+    });
+
+    const expectancy = calculateExpectancy(pnls);
+
+    return expectancy;
+  }
 }

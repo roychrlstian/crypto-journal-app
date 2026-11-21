@@ -68,6 +68,8 @@ model Trade {
   position    Position @default(LONG)
   entry       Float
   exit        Float?
+  stopLoss    Float?
+  takeProfit  Float?
   quantity    Float
   status      TradeStatus @default(OPEN)
 

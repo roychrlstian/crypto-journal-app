@@ -796,6 +796,8 @@ export const TradeScalarFieldEnum = {
   position: 'position',
   entry: 'entry',
   exit: 'exit',
+  stopLoss: 'stopLoss',
+  takeProfit: 'takeProfit',
   quantity: 'quantity',
   status: 'status',
   portfolioId: 'portfolioId',

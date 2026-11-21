@@ -30,6 +30,8 @@ export type TradeAvgAggregateOutputType = {
   id: number | null
   entry: number | null
   exit: number | null
+  stopLoss: number | null
+  takeProfit: number | null
   quantity: number | null
   portfolioId: number | null
 }
@@ -38,6 +40,8 @@ export type TradeSumAggregateOutputType = {
   id: number | null
   entry: number | null
   exit: number | null
+  stopLoss: number | null
+  takeProfit: number | null
   quantity: number | null
   portfolioId: number | null
 }
@@ -48,6 +52,8 @@ export type TradeMinAggregateOutputType = {
   position: $Enums.Position | null
   entry: number | null
   exit: number | null
+  stopLoss: number | null
+  takeProfit: number | null
   quantity: number | null
   status: $Enums.TradeStatus | null
   portfolioId: number | null
@@ -60,6 +66,8 @@ export type TradeMaxAggregateOutputType = {
   position: $Enums.Position | null
   entry: number | null
   exit: number | null
+  stopLoss: number | null
+  takeProfit: number | null
   quantity: number | null
   status: $Enums.TradeStatus | null
   portfolioId: number | null
@@ -72,6 +80,8 @@ export type TradeCountAggregateOutputType = {
   position: number
   entry: number
   exit: number
+  stopLoss: number
+  takeProfit: number
   quantity: number
   status: number
   portfolioId: number
@@ -84,6 +94,8 @@ export type TradeAvgAggregateInputType = {
   id?: true
   entry?: true
   exit?: true
+  stopLoss?: true
+  takeProfit?: true
   quantity?: true
   portfolioId?: true
 }
@@ -92,6 +104,8 @@ export type TradeSumAggregateInputType = {
   id?: true
   entry?: true
   exit?: true
+  stopLoss?: true
+  takeProfit?: true
   quantity?: true
   portfolioId?: true
 }
@@ -102,6 +116,8 @@ export type TradeMinAggregateInputType = {
   position?: true
   entry?: true
   exit?: true
+  stopLoss?: true
+  takeProfit?: true
   quantity?: true
   status?: true
   portfolioId?: true
@@ -114,6 +130,8 @@ export type TradeMaxAggregateInputType = {
   position?: true
   entry?: true
   exit?: true
+  stopLoss?: true
+  takeProfit?: true
   quantity?: true
   status?: true
   portfolioId?: true
@@ -126,6 +144,8 @@ export type TradeCountAggregateInputType = {
   position?: true
   entry?: true
   exit?: true
+  stopLoss?: true
+  takeProfit?: true
   quantity?: true
   status?: true
   portfolioId?: true
@@ -225,6 +245,8 @@ export type TradeGroupByOutputType = {
   position: $Enums.Position
   entry: number
   exit: number | null
+  stopLoss: number | null
+  takeProfit: number | null
   quantity: number
   status: $Enums.TradeStatus
   portfolioId: number
@@ -260,6 +282,8 @@ export type TradeWhereInput = {
   position?: Prisma.EnumPositionFilter<"Trade"> | $Enums.Position
   entry?: Prisma.FloatFilter<"Trade"> | number
   exit?: Prisma.FloatNullableFilter<"Trade"> | number | null
+  stopLoss?: Prisma.FloatNullableFilter<"Trade"> | number | null
+  takeProfit?: Prisma.FloatNullableFilter<"Trade"> | number | null
   quantity?: Prisma.FloatFilter<"Trade"> | number
   status?: Prisma.EnumTradeStatusFilter<"Trade"> | $Enums.TradeStatus
   portfolioId?: Prisma.IntFilter<"Trade"> | number
@@ -273,6 +297,8 @@ export type TradeOrderByWithRelationInput = {
   position?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   exit?: Prisma.SortOrderInput | Prisma.SortOrder
+  stopLoss?: Prisma.SortOrderInput | Prisma.SortOrder
+  takeProfit?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   status?: Prisma.SortOrder
   portfolioId?: Prisma.SortOrder
@@ -289,6 +315,8 @@ export type TradeWhereUniqueInput = Prisma.AtLeast<{
   position?: Prisma.EnumPositionFilter<"Trade"> | $Enums.Position
   entry?: Prisma.FloatFilter<"Trade"> | number
   exit?: Prisma.FloatNullableFilter<"Trade"> | number | null
+  stopLoss?: Prisma.FloatNullableFilter<"Trade"> | number | null
+  takeProfit?: Prisma.FloatNullableFilter<"Trade"> | number | null
   quantity?: Prisma.FloatFilter<"Trade"> | number
   status?: Prisma.EnumTradeStatusFilter<"Trade"> | $Enums.TradeStatus
   portfolioId?: Prisma.IntFilter<"Trade"> | number
@@ -302,6 +330,8 @@ export type TradeOrderByWithAggregationInput = {
   position?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   exit?: Prisma.SortOrderInput | Prisma.SortOrder
+  stopLoss?: Prisma.SortOrderInput | Prisma.SortOrder
+  takeProfit?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   status?: Prisma.SortOrder
   portfolioId?: Prisma.SortOrder
@@ -322,6 +352,8 @@ export type TradeScalarWhereWithAggregatesInput = {
   position?: Prisma.EnumPositionWithAggregatesFilter<"Trade"> | $Enums.Position
   entry?: Prisma.FloatWithAggregatesFilter<"Trade"> | number
   exit?: Prisma.FloatNullableWithAggregatesFilter<"Trade"> | number | null
+  stopLoss?: Prisma.FloatNullableWithAggregatesFilter<"Trade"> | number | null
+  takeProfit?: Prisma.FloatNullableWithAggregatesFilter<"Trade"> | number | null
   quantity?: Prisma.FloatWithAggregatesFilter<"Trade"> | number
   status?: Prisma.EnumTradeStatusWithAggregatesFilter<"Trade"> | $Enums.TradeStatus
   portfolioId?: Prisma.IntWithAggregatesFilter<"Trade"> | number
@@ -333,6 +365,8 @@ export type TradeCreateInput = {
   position?: $Enums.Position
   entry: number
   exit?: number | null
+  stopLoss?: number | null
+  takeProfit?: number | null
   quantity: number
   status?: $Enums.TradeStatus
   createdAt?: Date | string
@@ -345,6 +379,8 @@ export type TradeUncheckedCreateInput = {
   position?: $Enums.Position
   entry: number
   exit?: number | null
+  stopLoss?: number | null
+  takeProfit?: number | null
   quantity: number
   status?: $Enums.TradeStatus
   portfolioId: number
@@ -356,6 +392,8 @@ export type TradeUpdateInput = {
   position?: Prisma.EnumPositionFieldUpdateOperationsInput | $Enums.Position
   entry?: Prisma.FloatFieldUpdateOperationsInput | number
   exit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  stopLoss?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  takeProfit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumTradeStatusFieldUpdateOperationsInput | $Enums.TradeStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -368,6 +406,8 @@ export type TradeUncheckedUpdateInput = {
   position?: Prisma.EnumPositionFieldUpdateOperationsInput | $Enums.Position
   entry?: Prisma.FloatFieldUpdateOperationsInput | number
   exit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  stopLoss?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  takeProfit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumTradeStatusFieldUpdateOperationsInput | $Enums.TradeStatus
   portfolioId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -380,6 +420,8 @@ export type TradeCreateManyInput = {
   position?: $Enums.Position
   entry: number
   exit?: number | null
+  stopLoss?: number | null
+  takeProfit?: number | null
   quantity: number
   status?: $Enums.TradeStatus
   portfolioId: number
@@ -391,6 +433,8 @@ export type TradeUpdateManyMutationInput = {
   position?: Prisma.EnumPositionFieldUpdateOperationsInput | $Enums.Position
   entry?: Prisma.FloatFieldUpdateOperationsInput | number
   exit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  stopLoss?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  takeProfit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumTradeStatusFieldUpdateOperationsInput | $Enums.TradeStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -402,6 +446,8 @@ export type TradeUncheckedUpdateManyInput = {
   position?: Prisma.EnumPositionFieldUpdateOperationsInput | $Enums.Position
   entry?: Prisma.FloatFieldUpdateOperationsInput | number
   exit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  stopLoss?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  takeProfit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumTradeStatusFieldUpdateOperationsInput | $Enums.TradeStatus
   portfolioId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -424,6 +470,8 @@ export type TradeCountOrderByAggregateInput = {
   position?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   exit?: Prisma.SortOrder
+  stopLoss?: Prisma.SortOrder
+  takeProfit?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   status?: Prisma.SortOrder
   portfolioId?: Prisma.SortOrder
@@ -434,6 +482,8 @@ export type TradeAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   exit?: Prisma.SortOrder
+  stopLoss?: Prisma.SortOrder
+  takeProfit?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   portfolioId?: Prisma.SortOrder
 }
@@ -444,6 +494,8 @@ export type TradeMaxOrderByAggregateInput = {
   position?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   exit?: Prisma.SortOrder
+  stopLoss?: Prisma.SortOrder
+  takeProfit?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   status?: Prisma.SortOrder
   portfolioId?: Prisma.SortOrder
@@ -456,6 +508,8 @@ export type TradeMinOrderByAggregateInput = {
   position?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   exit?: Prisma.SortOrder
+  stopLoss?: Prisma.SortOrder
+  takeProfit?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   status?: Prisma.SortOrder
   portfolioId?: Prisma.SortOrder
@@ -466,6 +520,8 @@ export type TradeSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   exit?: Prisma.SortOrder
+  stopLoss?: Prisma.SortOrder
+  takeProfit?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   portfolioId?: Prisma.SortOrder
 }
@@ -533,6 +589,8 @@ export type TradeCreateWithoutPortfolioInput = {
   position?: $Enums.Position
   entry: number
   exit?: number | null
+  stopLoss?: number | null
+  takeProfit?: number | null
   quantity: number
   status?: $Enums.TradeStatus
   createdAt?: Date | string
@@ -544,6 +602,8 @@ export type TradeUncheckedCreateWithoutPortfolioInput = {
   position?: $Enums.Position
   entry: number
   exit?: number | null
+  stopLoss?: number | null
+  takeProfit?: number | null
   quantity: number
   status?: $Enums.TradeStatus
   createdAt?: Date | string
@@ -584,6 +644,8 @@ export type TradeScalarWhereInput = {
   position?: Prisma.EnumPositionFilter<"Trade"> | $Enums.Position
   entry?: Prisma.FloatFilter<"Trade"> | number
   exit?: Prisma.FloatNullableFilter<"Trade"> | number | null
+  stopLoss?: Prisma.FloatNullableFilter<"Trade"> | number | null
+  takeProfit?: Prisma.FloatNullableFilter<"Trade"> | number | null
   quantity?: Prisma.FloatFilter<"Trade"> | number
   status?: Prisma.EnumTradeStatusFilter<"Trade"> | $Enums.TradeStatus
   portfolioId?: Prisma.IntFilter<"Trade"> | number
@@ -596,6 +658,8 @@ export type TradeCreateManyPortfolioInput = {
   position?: $Enums.Position
   entry: number
   exit?: number | null
+  stopLoss?: number | null
+  takeProfit?: number | null
   quantity: number
   status?: $Enums.TradeStatus
   createdAt?: Date | string
@@ -606,6 +670,8 @@ export type TradeUpdateWithoutPortfolioInput = {
   position?: Prisma.EnumPositionFieldUpdateOperationsInput | $Enums.Position
   entry?: Prisma.FloatFieldUpdateOperationsInput | number
   exit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  stopLoss?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  takeProfit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumTradeStatusFieldUpdateOperationsInput | $Enums.TradeStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -617,6 +683,8 @@ export type TradeUncheckedUpdateWithoutPortfolioInput = {
   position?: Prisma.EnumPositionFieldUpdateOperationsInput | $Enums.Position
   entry?: Prisma.FloatFieldUpdateOperationsInput | number
   exit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  stopLoss?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  takeProfit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumTradeStatusFieldUpdateOperationsInput | $Enums.TradeStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -628,6 +696,8 @@ export type TradeUncheckedUpdateManyWithoutPortfolioInput = {
   position?: Prisma.EnumPositionFieldUpdateOperationsInput | $Enums.Position
   entry?: Prisma.FloatFieldUpdateOperationsInput | number
   exit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  stopLoss?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  takeProfit?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumTradeStatusFieldUpdateOperationsInput | $Enums.TradeStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -641,6 +711,8 @@ export type TradeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   position?: boolean
   entry?: boolean
   exit?: boolean
+  stopLoss?: boolean
+  takeProfit?: boolean
   quantity?: boolean
   status?: boolean
   portfolioId?: boolean
@@ -654,6 +726,8 @@ export type TradeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   position?: boolean
   entry?: boolean
   exit?: boolean
+  stopLoss?: boolean
+  takeProfit?: boolean
   quantity?: boolean
   status?: boolean
   portfolioId?: boolean
@@ -667,6 +741,8 @@ export type TradeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   position?: boolean
   entry?: boolean
   exit?: boolean
+  stopLoss?: boolean
+  takeProfit?: boolean
   quantity?: boolean
   status?: boolean
   portfolioId?: boolean
@@ -680,13 +756,15 @@ export type TradeSelectScalar = {
   position?: boolean
   entry?: boolean
   exit?: boolean
+  stopLoss?: boolean
+  takeProfit?: boolean
   quantity?: boolean
   status?: boolean
   portfolioId?: boolean
   createdAt?: boolean
 }
 
-export type TradeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "coin" | "position" | "entry" | "exit" | "quantity" | "status" | "portfolioId" | "createdAt", ExtArgs["result"]["trade"]>
+export type TradeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "coin" | "position" | "entry" | "exit" | "stopLoss" | "takeProfit" | "quantity" | "status" | "portfolioId" | "createdAt", ExtArgs["result"]["trade"]>
 export type TradeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   portfolio?: boolean | Prisma.PortfolioDefaultArgs<ExtArgs>
 }
@@ -708,6 +786,8 @@ export type $TradePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     position: $Enums.Position
     entry: number
     exit: number | null
+    stopLoss: number | null
+    takeProfit: number | null
     quantity: number
     status: $Enums.TradeStatus
     portfolioId: number
@@ -1141,6 +1221,8 @@ export interface TradeFieldRefs {
   readonly position: Prisma.FieldRef<"Trade", 'Position'>
   readonly entry: Prisma.FieldRef<"Trade", 'Float'>
   readonly exit: Prisma.FieldRef<"Trade", 'Float'>
+  readonly stopLoss: Prisma.FieldRef<"Trade", 'Float'>
+  readonly takeProfit: Prisma.FieldRef<"Trade", 'Float'>
   readonly quantity: Prisma.FieldRef<"Trade", 'Float'>
   readonly status: Prisma.FieldRef<"Trade", 'TradeStatus'>
   readonly portfolioId: Prisma.FieldRef<"Trade", 'Int'>
