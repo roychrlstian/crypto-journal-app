@@ -83,6 +83,14 @@ export class PortfolioController {
     return this.portfolioService.getExpectancy(id,userId);
   }
 
+  @Get(':id/performance-breakdown')
+  getPerformanceBreakdown(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+  ) {
+    return this.portfolioService.getPerformanceBreakdown(id, userId);
+  }
+
   @Get(':id')
   findOne(
     @Param('id', ParseIntPipe) id: number,

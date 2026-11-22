@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { calculateRealizedPnl } from '../trades/pnl.util';
 import { calculateDrawdown } from './drawdown.util';
 import { calculateExpectancy } from './expectancy.util';
+import { calculatePerformanceBreakdown } from './performance-breakdown.util';
 
 @Injectable()
 export class PortfolioService {
@@ -378,5 +379,42 @@ export class PortfolioService {
     const expectancy = calculateExpectancy(pnls);
 
     return expectancy;
+  }
+
+  async getPerformanceBreakdown(portfolioId: number, userId: number) {
+    this.logger.log(`Fetching portfolio performance breakdown for user: ${userId}`);
+
+    const portfolio = await this.prisma.portfolio.findFirst({
+      where: {
+        userId,
+        id: portfolioId,
+      },
+      include: {
+        trades: {
+          where: {
+            status: 'CLOSED',
+          },
+        },
+      },
+    });
+
+    if (!portfolio) {
+      throw new NotFoundException('Portfolio not found');
+    }
+
+    const tradesWithPnls = portfolio.trades.map((trade) => {
+      return {
+        coin: trade.coin,
+        position: trade.position,
+        realizedPnl: calculateRealizedPnl({
+          position: trade.position,
+          entry: trade.entry,
+          exit: trade.exit,
+          quantity: trade.quantity,
+          }),
+      };
+    });
+
+    return calculatePerformanceBreakdown(tradesWithPnls);
   }
 }
