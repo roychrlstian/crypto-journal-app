@@ -77,4 +77,5 @@ model Trade {
   portfolio   Portfolio @relation(fields: [portfolioId], references: [id])
 
   createdAt   DateTime  @default(now())
+  closedAt    DateTime?
 }

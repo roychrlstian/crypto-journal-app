@@ -8,12 +8,14 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  Query
 } from '@nestjs/common';
 import { PortfolioService } from './portfolio.service';
 import { CreatePortfolioDto } from './dto/create-portfolio.dto';
 import { UpdatePortfolioDto } from './dto/update-portfolio.dto';
 import { JwtAuthGuard } from '../auth/jwt.auth-guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { DateFilterDto } from '../common/dto/date-filter.dto';
 
 @Controller('portfolio')
 @UseGuards(JwtAuthGuard)
@@ -47,16 +49,18 @@ export class PortfolioController {
   getStats(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser('userId') userId: number,
+    @Query() dateFilter: DateFilterDto,
   ) {
-    return this.portfolioService.getStats(id, userId);
+    return this.portfolioService.getStats(id, userId, dateFilter);
   }
 
   @Get(':id/performance')
   getPerformance(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser('userId') userId: number,
+    @Query() dateFilter: DateFilterDto,
   ) {
-    return this.portfolioService.getPerformance(id, userId);
+    return this.portfolioService.getPerformance(id, userId, dateFilter);
   }
 
   @Get(':id/equity-curve')
@@ -76,19 +80,21 @@ export class PortfolioController {
   }
 
   @Get(':id/expectancy')
-  getExpetancy(
+  getExpectancy(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('UserId') userId: number,
+    @CurrentUser('userId') userId: number,
+    @Query() dateFilter: DateFilterDto,
   ) {
-    return this.portfolioService.getExpectancy(id,userId);
+    return this.portfolioService.getExpectancy(id, userId, dateFilter);
   }
 
   @Get(':id/performance-breakdown')
   getPerformanceBreakdown(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser('userId') userId: number,
+    @Query() dateFilter: DateFilterDto,
   ) {
-    return this.portfolioService.getPerformanceBreakdown(id, userId);
+    return this.portfolioService.getPerformanceBreakdown(id, userId, dateFilter);
   }
 
   @Get(':id')

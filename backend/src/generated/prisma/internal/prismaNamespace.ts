@@ -801,7 +801,8 @@ export const TradeScalarFieldEnum = {
   quantity: 'quantity',
   status: 'status',
   portfolioId: 'portfolioId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  closedAt: 'closedAt'
 } as const
 
 export type TradeScalarFieldEnum = (typeof TradeScalarFieldEnum)[keyof typeof TradeScalarFieldEnum]

@@ -6,6 +6,8 @@ import { calculateRealizedPnl } from '../trades/pnl.util';
 import { calculateDrawdown } from './drawdown.util';
 import { calculateExpectancy } from './expectancy.util';
 import { calculatePerformanceBreakdown } from './performance-breakdown.util';
+import { DateFilterDto } from '../common/dto/date-filter.dto';
+import { buildDateFilter } from '../common/utils/date-filter.util';
 
 @Injectable()
 export class PortfolioService {
@@ -118,141 +120,154 @@ export class PortfolioService {
     });
   }
 
-  async getStats(portfolioId: number, userId: number) {
+  async getStats(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
     this.logger.log(`Fetching portfolio stats for user: ${userId}`);
 
-    const portfolio = await this.prisma.portfolio.findFirst({
-      where: {
-        userId,
-        id: portfolioId,
-      },
-      include: {
-        trades: true,
-      },
-    });
+    const dateRange =
+      dateFilter.startDate || dateFilter.endDate
+        ? {
+            closedAt: buildDateFilter(
+              dateFilter.startDate,
+              dateFilter.endDate,
+            ),
+          }
+        : {};
 
+    const portfolio = await this.prisma.portfolio.findFirst({
+      where: { id: portfolioId, userId },
+      select: { id: true, name: true },
+    });    
+    
     if (!portfolio) {
       this.logger.warn(`Portfolio ${portfolioId} not found for user: ${userId}`);
       throw new NotFoundException(`Portfolio with ID ${portfolioId} not found`);
     }
+    
+    const [closedTrades, openTrades] = await Promise.all([
+      this.prisma.trade.findMany({
+        where: {
+          portfolioId,
+          status: 'CLOSED',
+          ...dateRange,
+        },
+        select: { position: true, entry: true, exit: true, quantity: true },
+      }),
+      this.prisma.trade.count({
+        where: { portfolioId, status: 'OPEN' },
+      }),
+    ]);
 
-    const openTrades = portfolio.trades.filter((trade) => trade.status === 'OPEN').length;
-    const closedTrades = portfolio.trades.filter(
-      (trade) => trade.status === 'CLOSED',
-    ).length;
-    const totalTrades = portfolio.trades.length;
     const totalProfitLoss = Number(
-      portfolio.trades
-        .filter((trade) => trade.status === 'CLOSED')
-        .reduce((acc, trade) => {
-          return acc + calculateRealizedPnl({
-            position: trade.position,
-            entry: trade.entry,
-            exit: trade.exit,
-            quantity: trade.quantity,
-          })
-        }, 0)
-        .toFixed(2)
+      closedTrades
+        .reduce((acc, trade) => acc + calculateRealizedPnl(trade), 0)
+        .toFixed(2),
     );
 
     return {
       portfolioId: portfolio.id,
       name: portfolio.name,
-      totalTrades,
+      totalTrades: closedTrades.length + openTrades,
       openTrades,
-      closedTrades,
+      closedTrades: closedTrades.length,
       totalProfitLoss,
     };
   }
 
-  async getPerformance(portfolioId: number, userId: number) {
+  async getPerformance(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
     this.logger.log(`Fetching portfolio performance for user: ${userId}`);
 
+    const dateRange =
+      dateFilter.startDate || dateFilter.endDate
+        ? {
+            closedAt: buildDateFilter(
+              dateFilter.startDate,
+              dateFilter.endDate,
+            ),
+          }
+        : {};
+    
     const portfolio = await this.prisma.portfolio.findFirst({
-      where: {
-        userId,
-        id: portfolioId,
-      },
-      include: {
-        trades: true,
-      },
+      where: { id: portfolioId, userId },
     });
+
 
     if (!portfolio) {
       this.logger.warn(`Portfolio ${portfolioId} not found for user: ${userId}`);
       throw new NotFoundException(`Portfolio with ID ${portfolioId} not found`);
     }
 
-    const tradesWithPnl = portfolio.trades
-      .filter((trade) => trade.status === 'CLOSED')
-      .map((trade) => {
-        const realizedPnl = calculateRealizedPnl({
-          position: trade.position,
-          entry: trade.entry,
-          exit: trade.exit,
-          quantity: trade.quantity,
-        });
-        return { ...trade, realizedPnl };
+    const [closedTrades, openTrades] = await Promise.all([
+      this.prisma.trade.findMany({
+        where: {
+          portfolioId,
+          status: 'CLOSED',
+          ...dateRange,
+        },
+      }),
+      this.prisma.trade.findMany({
+        where: { portfolioId, status: 'OPEN' },
+        select: { entry: true, quantity: true },
+      }),
+    ]);
+
+    let totalPnl = 0;
+    let winSum = 0;
+    let lossSum = 0;
+    let winningTrades = 0;
+    let losingTrades = 0;
+    let breakevenTrades = 0;
+    let bestTrade: (typeof closedTrades[number] & { realizedPnl: number }) | null = null;
+    let worstTrade: typeof bestTrade = null;
+
+    for (const trade of closedTrades) {
+      const realizedPnl = calculateRealizedPnl({
+        position: trade.position,
+        entry: trade.entry,
+        exit: trade.exit,
+        quantity: trade.quantity,
       });
+      const withPnl = { ...trade, realizedPnl };
 
-    const winningTradesList = tradesWithPnl.filter(
-      (trade) => trade.realizedPnl > 0,
-    );
+      totalPnl += realizedPnl;
 
-    const losingTradesList = tradesWithPnl.filter(
-      (trade) => trade.realizedPnl < 0,
-    );
+      if (realizedPnl > 0) {
+        winningTrades++;
+        winSum += realizedPnl;
+        if (!bestTrade || realizedPnl > bestTrade.realizedPnl) bestTrade = withPnl;
+      } else if (realizedPnl < 0) {
+        losingTrades++;
+        lossSum += realizedPnl;
+        if (!worstTrade || realizedPnl < worstTrade.realizedPnl) worstTrade = withPnl;
+      } else {
+        breakevenTrades++;
+      }
+    }
 
+    const round = (n: number) => Number(n.toFixed(2));
 
-    const initialBalance = Number(portfolio.initialBalance.toFixed(2));
-    const currentBalance = Number(portfolio.balance.toFixed(2));
-    const totalRealizedPnl = Number(
-      tradesWithPnl
-      .reduce((acc, trade) => acc + trade.realizedPnl, 0)
-      .toFixed(2),
+    const initialBalance = round(Number(portfolio.initialBalance));
+    const currentBalance = round(Number(portfolio.balance));
+    const totalInvestedCapital = round(
+      openTrades.reduce((acc, t) => acc + Number(t.entry) * Number(t.quantity), 0),
     );
-    const winningTrades = winningTradesList.length;
-    const losingTrades = losingTradesList.length;
-    const breakevenTrades = tradesWithPnl.filter((trade) => trade.realizedPnl === 0).length;
-    const winRate = tradesWithPnl.length > 0 ? Number(((winningTrades / tradesWithPnl.length) * 100).toFixed(2)) : 0;
-    const totalInvestedCapital = Number(
-      portfolio.trades
-      .filter((trade) => trade.status === 'OPEN')
-      .reduce((acc, trade) => {
-        return acc + trade.entry * trade.quantity;
-      }, 0)
-      .toFixed(2)
-    );
-    const totalEquity = Number((currentBalance + totalInvestedCapital).toFixed(2));
-    const performancePercentage = initialBalance > 0 ? Number(((totalEquity - initialBalance) / initialBalance * 100).toFixed(2)) : 0;
-    const averageWinningPnl = winningTrades > 0 ? Number((
-      winningTradesList 
-      .reduce((acc, trade) => acc + trade.realizedPnl, 0)
-      / winningTrades)
-      .toFixed(2)
-    ) : 0;
-    const averageLosingPnl = losingTrades > 0 ? Number((
-      losingTradesList
-      .reduce((acc, trade) => acc + trade.realizedPnl, 0)
-      / losingTrades)
-      .toFixed(2)
-    ) : 0;
-    const bestTrade = winningTradesList.length > 0 ? winningTradesList.reduce((best, trade) => trade.realizedPnl > best.realizedPnl ? trade : best) : null;
-    const worstTrade = losingTradesList.length > 0 ? losingTradesList.reduce((worst, trade) => trade.realizedPnl < worst.realizedPnl ? trade : worst) : null;
-    
+    const totalEquity = round(currentBalance + totalInvestedCapital);
+    const closedCount = closedTrades.length;
+
     return {
       initialBalance,
       currentBalance,
-      totalRealizedPnl,
+      totalRealizedPnl: round(totalPnl),
       totalInvestedCapital,
-      performancePercentage,
+      performancePercentage: initialBalance > 0
+        ? round(((totalEquity - initialBalance) / initialBalance) * 100)
+        : 0,
       totalEquity,
       winningTrades,
       losingTrades,
       breakevenTrades,
-      winRate,
-      averageWinningPnl,
-      averageLosingPnl,
+      winRate: closedCount ? round((winningTrades / closedCount) * 100) : 0,
+      averageWinningPnl: winningTrades ? round(winSum / winningTrades) : 0,
+      averageLosingPnl: losingTrades ? round(lossSum / losingTrades) : 0,
       bestTrade,
       worstTrade,
     };
@@ -349,7 +364,7 @@ export class PortfolioService {
     return calculateDrawdown(snapshots);
   }
 
-  async getExpectancy(portfolioId: number, userId: number){
+  async getExpectancy(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
     this.logger.log(`Fetching portfolio expectancy for user: ${userId}`);
 
     const portfolio = await this.getPortfolioById(portfolioId, userId);
@@ -358,6 +373,10 @@ export class PortfolioService {
       where: {
         portfolioId: portfolio.id,
         status: 'CLOSED',
+        ...(dateFilter.startDate || dateFilter.endDate
+          ? {
+            closedAt: buildDateFilter(dateFilter.startDate, dateFilter.endDate),
+          } : {}),
       },
       select: {
         position: true,
@@ -381,7 +400,7 @@ export class PortfolioService {
     return expectancy;
   }
 
-  async getPerformanceBreakdown(portfolioId: number, userId: number) {
+  async getPerformanceBreakdown(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
     this.logger.log(`Fetching portfolio performance breakdown for user: ${userId}`);
 
     const portfolio = await this.prisma.portfolio.findFirst({
@@ -393,6 +412,9 @@ export class PortfolioService {
         trades: {
           where: {
             status: 'CLOSED',
+            ...(dateFilter.startDate || dateFilter.endDate ? {
+              closedAt: buildDateFilter(dateFilter.startDate, dateFilter.endDate),
+            } : {}),
           },
         },
       },

@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../auth/jwt.auth-guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { TradesPaginationDto } from './dto/pagination.dto';
 import { CloseTradeDto } from './dto/close-trade.dto';
+import { DateFilterDto } from '../common/dto/date-filter.dto';
 
 @Controller('trades')
 @UseGuards(JwtAuthGuard)
@@ -40,8 +41,11 @@ export class TradesController {
   }
 
   @Get('statistics')
-  getStatistics(@CurrentUser('userId') userId: number) {
-    return this.tradesService.getStatistics(userId);
+  getStatistics(
+    @CurrentUser('userId') userId: number,
+    @Query() dateFilter: DateFilterDto,
+  ) {
+    return this.tradesService.getStatistics(userId, dateFilter);
   }
 
   @Get(':id')

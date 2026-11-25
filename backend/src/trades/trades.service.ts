@@ -12,6 +12,8 @@ import { TradesPaginationDto } from './dto/pagination.dto';
 import { Prisma } from '../generated/prisma/client';
 import { calculateRealizedPnl } from './pnl.util';
 import { calculateRiskReward } from '../portfolio/risk-reward.util';
+import { DateFilterDto } from '../common/dto/date-filter.dto';
+import { buildDateFilter } from '../common/utils/date-filter.util';
 
 @Injectable()
 export class TradesService {
@@ -270,6 +272,7 @@ export class TradesService {
         data: {
           exit,
           status: 'CLOSED',
+          closedAt: new Date(),
         },
       });
 
@@ -312,20 +315,32 @@ export class TradesService {
     return closedTrade;
   }
 
-  async getStatistics(userId: number){
+  async getStatistics(userId: number, dateFilter: DateFilterDto = {}) {
     this.logger.log(`Fetching trade statistics for user: ${userId}`);
 
-    const[closedTrades, totalTrades] = await Promise.all([
+    const dateRange =
+      dateFilter.startDate || dateFilter.endDate
+        ? {
+            closedAt: buildDateFilter(
+              dateFilter.startDate,
+              dateFilter.endDate,
+            ),
+          }
+        : {};
+
+    const[closedTrades, openTradesCount] = await Promise.all([
       this.prisma.trade.findMany({
         where: {
           status: 'CLOSED',
           portfolio: {
-            userId: userId,
+            userId,
           },
+          ...dateRange,
         },
       }),
       this.prisma.trade.count({
         where: {
+          status: 'OPEN',
           portfolio: {
             userId: userId,
           },
@@ -333,9 +348,16 @@ export class TradesService {
       }),
     ]);
 
-    this.logger.log(`Total trades for user: ${userId} is ${totalTrades}`);
+    let totalPnl = 0;
+    let winSum = 0;
+    let lossSum = 0;
+    let winningTradesCount = 0;
+    let losingTradesCount = 0;
+    let breakevenTradesCount = 0;
+    let bestTrade: (typeof closedTrades[number] & { realizedPnl: number }) | null = null;
+    let worstTrade: (typeof closedTrades[number] & { realizedPnl: number }) | null = null;
 
-    const tradesWithPnl = closedTrades.map((trade) => {
+    for (const trade of closedTrades) {
       const realizedPnl = calculateRealizedPnl({
         position: trade.position,
         entry: trade.entry,
@@ -343,37 +365,34 @@ export class TradesService {
         quantity: trade.quantity,
       });
 
-      return {...trade, realizedPnl};
-    });
+      const withPnl = { ...trade, realizedPnl };
+      totalPnl += realizedPnl;
 
-    const winningTrades = tradesWithPnl.filter((trade) => { return trade.realizedPnl > 0;});
-    const losingTrades = tradesWithPnl.filter((trade) => { return trade.realizedPnl < 0;});
-    const breakevenTrades = tradesWithPnl.filter((trade) => { return trade.realizedPnl === 0;});
+      if (realizedPnl > 0) {
+        winSum += realizedPnl;
+        winningTradesCount++;
+        if (bestTrade === null || realizedPnl > bestTrade.realizedPnl) {
+          bestTrade = withPnl;
+        }
+      } else if (realizedPnl < 0) {
+        lossSum += realizedPnl;
+        losingTradesCount++;
+        if (!worstTrade || realizedPnl < worstTrade.realizedPnl) {
+          worstTrade = withPnl;
+        }
+      } else {
+        breakevenTradesCount++;
+      }
+    }
 
-    const winRate = closedTrades.length > 0
-      ? Number(((winningTrades.length / closedTrades.length)*100).toFixed(2)) 
-      : 0;
-    const totalRealizedPnl = tradesWithPnl.length > 0 
-      ? Number(tradesWithPnl.reduce((pnl, trade) => pnl + trade.realizedPnl, 0).toFixed(2)) 
-      : 0;
-    const averageWinningPnl = winningTrades.length > 0
-      ? Number((winningTrades.reduce((pnl, trade) => pnl + trade.realizedPnl, 0) / winningTrades.length).toFixed(2))
-      : 0;
-    const averageLosingPnl = losingTrades.length > 0
-      ? Number((losingTrades.reduce((pnl, trade) => pnl + trade.realizedPnl, 0) / losingTrades.length).toFixed(2))
-      : 0;
-    const bestTrade = winningTrades.length > 0
-     ? winningTrades.reduce((best, trade) => trade.realizedPnl > best.realizedPnl ? trade : best, winningTrades[0])
-     : null;
-    const worstTrade = losingTrades.length > 0
-     ? losingTrades.reduce((worst, trade) => trade.realizedPnl < worst.realizedPnl ? trade : worst, losingTrades[0])
-     : null;
+    const closedTradesCount = closedTrades.length;
+    const round = (num: number) => Math.round(num * 100) / 100;
 
-    const closedTradesCount = closedTrades.length > 0 ? closedTrades.length : 0;
-    const openTradesCount = (totalTrades - closedTradesCount) > 0 ? (totalTrades - closedTradesCount) : 0;
-    const winningTradesCount = winningTrades.length > 0 ? winningTrades.length : 0;
-    const losingTradesCount = losingTrades.length > 0 ? losingTrades.length : 0;
-    const breakevenTradesCount = breakevenTrades.length > 0 ? breakevenTrades.length : 0;
+    const totalRealizedPnl = round(totalPnl);
+    const totalTrades = closedTradesCount + openTradesCount;
+    const averageWinningPnl = winningTradesCount > 0 ? round(winSum / winningTradesCount) : 0;
+    const averageLosingPnl = losingTradesCount > 0 ? round(lossSum / losingTradesCount) : 0;
+    const winRate = closedTradesCount > 0 ? round((winningTradesCount / closedTradesCount) * 100) : 0;
 
     return {
       totalRealizedPnl,
