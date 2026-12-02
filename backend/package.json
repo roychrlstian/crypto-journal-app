@@ -82,6 +82,9 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "moduleNameMapper": {
+      "^@nestjs/swagger$": "<rootDir>/test-utils/swagger.mock.ts"
+    },
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
