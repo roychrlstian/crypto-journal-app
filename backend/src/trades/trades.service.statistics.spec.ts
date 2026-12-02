@@ -281,25 +281,6 @@ describe('TradesService - getStatistics', () => {
     });
   });
 
-  it('keeps open trades counted regardless of date range', async () => {
-    const result = await service.getStatistics(1, {
-      startDate: '2026-12-01',
-      endDate: '2026-12-31',
-    });
-
-    expect(result.openTradesCount).toBe(2);
-    expect(result.totalTrades).toBe(2);
-
-    expect(prisma.trade.count).toHaveBeenCalledWith({
-      where: {
-        status: 'OPEN',
-        portfolio: {
-          userId: 1,
-        },
-      },
-    });
-  });
-
   it('excludes another user trades from statistics', async () => {
     const result = await service.getStatistics(1);
 

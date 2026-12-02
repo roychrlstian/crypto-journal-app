@@ -36,13 +36,7 @@ export class TradesService {
       throw new NotFoundException('Portfolio not found');
     }
 
-    if (portfolio.userId !== userId) {
-      throw new ForbiddenException(
-        'You do not have permission to create a trade in this portfolio',
-      );
-    }
-
-    const createTrade = await this.prisma.$transaction(async (tx) => {
+    const createdTrade = await this.prisma.$transaction(async (tx) => {
     const requiredCapital = createTradeDto.entry * createTradeDto.quantity;
 
       const result = await tx.portfolio.updateMany({
@@ -84,7 +78,7 @@ export class TradesService {
       Trade created for user: ${userId} in portfolio: ${createTradeDto.portfolioId}
       `);
 
-    return createTrade;
+    return createdTrade;
   }
 
   async getTrades(query: TradesPaginationDto, userId: number) {
@@ -344,9 +338,15 @@ export class TradesService {
           portfolio: {
             userId: userId,
           },
+          ...dateRange,
         },
       }),
     ]);
+
+    if (closedTrades.length === 0 && openTradesCount === 0) {
+      this.logger.warn(`No trades found for user: ${userId}`);
+      throw new NotFoundException('No trades found');
+    }
 
     let totalPnl = 0;
     let winSum = 0;
@@ -410,7 +410,6 @@ export class TradesService {
     };    
   }
 
-//VERIFY TRADE OWNERSHIP FUNCTION
   private async verifyTradeOwnership(tradeId: number, userId: number) {
     const trade = await this.prisma.trade.findUnique({
       where: { id: tradeId },

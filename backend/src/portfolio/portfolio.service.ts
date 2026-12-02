@@ -217,7 +217,7 @@ export class PortfolioService {
     let losingTrades = 0;
     let breakevenTrades = 0;
     let bestTrade: (typeof closedTrades[number] & { realizedPnl: number }) | null = null;
-    let worstTrade: typeof bestTrade = null;
+    let worstTrade: (typeof closedTrades[number] & { realizedPnl: number }) | null = null;
 
     for (const trade of closedTrades) {
       const realizedPnl = calculateRealizedPnl({

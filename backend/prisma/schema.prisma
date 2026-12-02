@@ -45,6 +45,8 @@ model Portfolio {
   trades          Trade[]
 
   createdAt       DateTime @default(now())
+
+  @@index([userId])
 }
 
 model PortfolioSnapshot {
@@ -78,4 +80,7 @@ model Trade {
 
   createdAt   DateTime  @default(now())
   closedAt    DateTime?
+
+  @@index([portfolioId, status, closedAt])
+  @@index([portfolioId, createdAt])
 }
