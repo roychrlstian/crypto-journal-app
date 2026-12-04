@@ -2,7 +2,6 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateTradeDto } from './dto/create-trades.dto';
@@ -14,25 +13,29 @@ import { calculateRealizedPnl } from './pnl.util';
 import { calculateRiskReward } from '../portfolio/risk-reward.util';
 import { DateFilterDto } from '../common/dto/date-filter.dto';
 import { buildDateFilter } from '../common/utils/date-filter.util';
+import { PinoLogger } from 'nestjs-pino';
 
 @Injectable()
 export class TradesService {
-  private readonly logger = new Logger(TradesService.name);
-
-  constructor(private readonly prisma: PrismaService) {}
+  
+  constructor(
+    private readonly logger: PinoLogger, 
+    private readonly prisma: PrismaService
+  ) {
+    this.logger.setContext(TradesService.name);
+  }
 
   async createTrade(createTradeDto: CreateTradeDto, userId: number) {
-    this.logger.log(`
-      Creating trade for user: ${userId} in portfolio: ${createTradeDto.portfolioId}
-      `);
-
-    const portfolio = await this.prisma.portfolio.findUnique({
+    this.logger.info(`Creating trade for user: ${userId}`);
+    const portfolio = await this.prisma.portfolio.findFirst({
       where: {
         id: createTradeDto.portfolioId,
+        userId,
       },
     });
 
     if (!portfolio) {
+      this.logger.warn(`Trade creation failed: portfolio ${createTradeDto.portfolioId} not found for user ${userId}`);
       throw new NotFoundException('Portfolio not found');
     }
 
@@ -55,9 +58,7 @@ export class TradesService {
       });
 
       if (result.count === 0) {
-        this.logger.warn(`
-          Insufficient balance in portfolio: ${createTradeDto.portfolioId} for user: ${userId}
-          `);
+        this.logger.warn(`Trade creation failed: insufficient balance or portfolio ${createTradeDto.portfolioId} unavailable for user ${userId}`);
         throw new BadRequestException('Insufficient portfolio balance');
       }
 
@@ -74,15 +75,13 @@ export class TradesService {
       });
     });
 
-    this.logger.log(`
-      Trade created for user: ${userId} in portfolio: ${createTradeDto.portfolioId}
-      `);
+    this.logger.info(`Trade ${createdTrade.id} created in portfolio ${createTradeDto.portfolioId} for user ${userId}`);
 
     return createdTrade;
   }
 
   async getTrades(query: TradesPaginationDto, userId: number) {
-    this.logger.log(`
+    this.logger.info(`
       Fetching trades for user: ${userId} with query: ${JSON.stringify(query)}
       `);
 
@@ -163,7 +162,7 @@ export class TradesService {
   }
 
   async getTradeById(id: number, userId: number) {
-    this.logger.log(`Fetching trade by ID: ${id} for user: ${userId}`);
+    this.logger.info(`Fetching trade by ID: ${id} for user: ${userId}`);
     const { portfolio, ...trade } = await this.verifyTradeOwnership(id, userId);
     void portfolio;
     
@@ -190,14 +189,14 @@ export class TradesService {
   }
 
   async deleteTrade(id: number, userId: number) {
-    this.logger.log(`Deleting trade ID: ${id} for user: ${userId}`);
+    this.logger.info(`Deleting trade ID: ${id} for user: ${userId}`);
     await this.verifyTradeOwnership(id, userId);
 
     return this.prisma.trade.delete({ where: { id } });
   }
 
   async updateTrade(id: number, updateTradeDto: UpdateTradeDto, userId: number) {
-    this.logger.log(`Updating trade ID: ${id} for user: ${userId}`);
+    this.logger.info(`Updating trade ID: ${id} for user: ${userId}`);
 
     const trade = await this.verifyTradeOwnership(id, userId);
 
@@ -235,11 +234,10 @@ export class TradesService {
   }
 
   async closeTrade(id: number, exit: number, userId: number) {
-    this.logger.log(`Closing trade ID: ${id} for user: ${userId}`);
-
     const trade = await this.verifyTradeOwnership(id, userId);
 
     if (trade.status !== 'OPEN') {
+      this.logger.warn(`Trade closure failed: trade ${id} is already closed for user ${userId}`);
       throw new BadRequestException('Trade is already closed');
     }
 
@@ -306,11 +304,13 @@ export class TradesService {
       return { ...closedTrade, realizedPnl, riskReward };
     });
 
+    this.logger.info(`Trade ${id} closed in portfolio ${trade.portfolioId} for user ${userId}`);
+
     return closedTrade;
   }
 
   async getStatistics(userId: number, dateFilter: DateFilterDto = {}) {
-    this.logger.log(`Fetching trade statistics for user: ${userId}`);
+    this.logger.info(`Fetching trade statistics for user: ${userId}`);
 
     const dateRange =
       dateFilter.startDate || dateFilter.endDate

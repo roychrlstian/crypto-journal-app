@@ -1,21 +1,21 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
+import { PinoLogger } from 'nestjs-pino';
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
-
   constructor(
+    private readonly logger: PinoLogger,
     private readonly prisma: PrismaService,
     private jwtService: JwtService,
   ) {}
 
   async login(loginDto: LoginDto) {
-    this.logger.log(`Attempting to log in user with email: ${loginDto.email}`);
+    this.logger.info(`Attempting to log in user with email: ${loginDto.email}`);
 
     const user = await this.prisma.user.findUnique({
       where: {
@@ -39,7 +39,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    this.logger.log(`
+    this.logger.info(`
       User with email: ${loginDto.email} logged in successfully
       `);
 
@@ -80,7 +80,7 @@ export class AuthService {
       },
     });
 
-    this.logger.log(`
+    this.logger.info(`
       User created with email: ${registerDto.email}
       `);
     return user;

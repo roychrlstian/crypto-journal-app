@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePortfolioDto } from './dto/create-portfolio.dto';
 import { UpdatePortfolioDto } from './dto/update-portfolio.dto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -8,12 +8,16 @@ import { calculateExpectancy } from './expectancy.util';
 import { calculatePerformanceBreakdown } from './performance-breakdown.util';
 import { DateFilterDto } from '../common/dto/date-filter.dto';
 import { buildDateFilter } from '../common/utils/date-filter.util';
+import { PinoLogger } from 'nestjs-pino';
 
 @Injectable()
 export class PortfolioService {
-  private readonly logger = new Logger(PortfolioService.name);
-
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly logger: PinoLogger,
+  ) {
+    this.logger.setContext(PortfolioService.name);
+  }
 
   async createPortfolio(
     createPortfolioDto: CreatePortfolioDto,
@@ -26,7 +30,7 @@ export class PortfolioService {
       );
     }
 
-    this.logger.log(`Creating portfolio for user: ${userId}`);
+    this.logger.info(`Creating portfolio for user: ${userId}`);
 
     const existingPortfolio = await this.prisma.portfolio.findFirst({
       where: {
@@ -52,13 +56,13 @@ export class PortfolioService {
         userId: userId,
       },
     });
-    this.logger.log(`Portfolio created for user: ${userId}`);
+    this.logger.info(`Portfolio created for user: ${userId}`);
 
     return portfolio;
   }
 
   async findAll(userId: number) {
-    this.logger.log(`Fetching portfolios for user: ${userId}`);
+    this.logger.info(`Fetching portfolios for user: ${userId}`);
     
     const portfolios = await this.prisma.portfolio.findMany({
       where: { userId },
@@ -73,7 +77,8 @@ export class PortfolioService {
   }
 
   async getPortfolioById(portfolioId: number, userId: number) {
-    this.logger.log(`Fetching portfolio by ID: ${portfolioId} for user: ${userId}`);
+    this.logger.info(`Fetching portfolio by ID: ${portfolioId} for user: ${userId}`);
+    
     const portfolio = await this.prisma.portfolio.findFirst({
       where: {
         id: portfolioId,
@@ -86,6 +91,7 @@ export class PortfolioService {
       throw new NotFoundException(`Portfolio ${portfolioId} not found`);
     }
 
+    this.logger.info(`Portfolio ${portfolioId} found for user: ${userId}`);
     return portfolio;
   }
 
@@ -94,34 +100,43 @@ export class PortfolioService {
     updatePortfolioDto: UpdatePortfolioDto,
     userId: number,
   ) {
+    this.logger.info(`Updating portfolio ID: ${portfolioId} for user: ${userId}`);
+    
     const portfolio = await this.getPortfolioById(portfolioId, userId);
-    this.logger.log(`Updating portfolio ID: ${portfolioId} for user: ${userId}`);
-
-    return this.prisma.portfolio.update({
+    const updatedPortfolio = await this.prisma.portfolio.update({
       where: {
         id: portfolio.id,
-        userId: userId,
+        userId,
        },
       data: {
         name: updatePortfolioDto.name,
         balance: updatePortfolioDto.balance,
       },
     });
+
+    this.logger.info(`Portfolio ${portfolioId} updated for user ${userId}`);
+
+    return updatedPortfolio;
   }
 
   async deletePortfolio(portfolioId: number, userId: number) {
+    this.logger.info(`Deleting portfolio ID: ${portfolioId} for user: ${userId}`);
+
     const portfolio = await this.getPortfolioById(portfolioId, userId);
-    this.logger.log(`Deleting portfolio ID: ${portfolioId} for user: ${userId}`);
-    return await this.prisma.portfolio.delete({
+    const deletedPortfolio = await this.prisma.portfolio.delete({
       where: { 
         id: portfolio.id,
-        userId: userId,
+        userId,
       },
     });
+
+    this.logger.info(`Portfolio ${portfolioId} deleted for user ${userId}`);
+
+    return deletedPortfolio;
   }
 
   async getStats(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
-    this.logger.log(`Fetching portfolio stats for user: ${userId}`);
+    this.logger.info(`Fetching portfolio stats for user: ${userId}`);
 
     const dateRange =
       dateFilter.startDate || dateFilter.endDate
@@ -174,7 +189,7 @@ export class PortfolioService {
   }
 
   async getPerformance(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
-    this.logger.log(`Fetching portfolio performance for user: ${userId}`);
+    this.logger.info(`Fetching portfolio performance for user: ${userId}`);
 
     const dateRange =
       dateFilter.startDate || dateFilter.endDate
@@ -274,7 +289,7 @@ export class PortfolioService {
   }
  
   async createSnapshot(portfolioId: number, userId: number) {
-    this.logger.log(`Creating portfolio snapshot for user: ${userId}`);
+    this.logger.info(`Creating portfolio snapshot for user: ${userId}`);
 
     const portfolio = await this.prisma.portfolio.findFirst({
       where: {
@@ -331,7 +346,7 @@ export class PortfolioService {
   }
 
   async getEquityCurve(portfolioId: number, userId: number) {
-    this.logger.log(`Fetching portfolio equity curve for user: ${userId}`);
+    this.logger.info(`Fetching portfolio equity curve for user: ${userId}`);
 
     const portfolio = await this.getPortfolioById(portfolioId, userId);
 
@@ -348,7 +363,7 @@ export class PortfolioService {
   }
 
   async getDrawdown(portfolioId: number, userId: number) {
-    this.logger.log(`Fetching portfolio drawdown for user: ${userId}`);
+    this.logger.info(`Fetching portfolio drawdown for user: ${userId}`);
 
     const portfolio = await this.getPortfolioById(portfolioId, userId);
 
@@ -365,7 +380,7 @@ export class PortfolioService {
   }
 
   async getExpectancy(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
-    this.logger.log(`Fetching portfolio expectancy for user: ${userId}`);
+    this.logger.info(`Fetching portfolio expectancy for user: ${userId}`);
 
     const portfolio = await this.getPortfolioById(portfolioId, userId);
 
@@ -401,7 +416,7 @@ export class PortfolioService {
   }
 
   async getPerformanceBreakdown(portfolioId: number, userId: number, dateFilter: DateFilterDto = {}) {
-    this.logger.log(`Fetching portfolio performance breakdown for user: ${userId}`);
+    this.logger.info(`Fetching portfolio performance breakdown for user: ${userId}`);
 
     const portfolio = await this.prisma.portfolio.findFirst({
       where: {
