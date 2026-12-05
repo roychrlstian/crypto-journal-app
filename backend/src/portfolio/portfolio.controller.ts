@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../auth/jwt.auth-guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { DateFilterDto } from '../common/dto/date-filter.dto';
 import {
+  ApiExtraModels,
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
@@ -25,6 +26,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  ResponsePortfolioBreakdownItemDto,
   ResponsePortfolioDrawdownDto,
   ResponsePortfolioExpectancyDto,
   ResponsePortfolioPerformanceBreakdownDto,
@@ -143,6 +145,7 @@ export class PortfolioController {
 
   @Get(':id/performance-breakdown')
   @ApiOperation({ summary: 'Get portfolio performance breakdown by coin and position' })
+  @ApiExtraModels(ResponsePortfolioBreakdownItemDto)
   @ApiOkResponse({ description: 'Portfolio performance breakdown retrieved successfully.', type: ResponsePortfolioPerformanceBreakdownDto })
   @ApiResponse({ status: 400, description: 'Invalid date filter.' })
   @ApiResponse({ status: 404, description: 'Portfolio not found.' })
