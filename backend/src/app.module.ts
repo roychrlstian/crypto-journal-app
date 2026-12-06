@@ -9,6 +9,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { HealthModule } from './health/health.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { MarketModule } from './market/market.module';
 import * as Joi from 'joi';
 
 @Module({
@@ -46,6 +47,7 @@ import * as Joi from 'joi';
           .valid('development', 'production', 'test')
           .default('development'),
         FRONTEND_URL: Joi.string().uri().required(),
+        COINGECKO_API_KEY: Joi.string().required(),
       }),
       validationOptions: {
         abortEarly: false,
@@ -57,6 +59,7 @@ import * as Joi from 'joi';
     AuthModule,
     DashboardModule,
     HealthModule,
+    MarketModule,
   ],
   providers: [
     {
